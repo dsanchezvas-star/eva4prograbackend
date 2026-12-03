@@ -5,6 +5,7 @@ from django.core.cache import cache
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
+from clima import services
 from clima.models import Favorito, LecturaTemperatura, Pais
 
 User = get_user_model()
@@ -37,6 +38,22 @@ class ApiClimaTests(APITestCase):
         self.assertEqual(len(r.data), 1)  # Perú no tiene lectura aún
         self.assertEqual(r.data[0]["iso2"], "CL")
         self.assertEqual(r.data[0]["temperatura_c"], 21.5)
+
+    def test_temperaturas_filtra_y_actualiza_solo_paises_solicitados(self):
+        LecturaTemperatura.objects.create(pais=self.peru, temperatura_c=25, viento_kmh=3)
+        with (
+            patch("clima.views.services.datos_desactualizados", return_value=True) as vencidos,
+            patch("clima.views.services.actualizar_temperaturas", return_value=0) as actualizar,
+        ):
+            response = self.client.get("/api/temperaturas/?paises=CL")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([pais["iso2"] for pais in response.data], ["CL"])
+        vencidos.assert_called_once_with([self.chile])
+        actualizar.assert_called_once_with([self.chile])
+
+    def test_temperaturas_rechaza_codigos_iso2_invalidos(self):
+        response = self.client.get("/api/temperaturas/?paises=CL,123")
+        self.assertEqual(response.status_code, 400)
 
     def test_temperaturas_usa_datos_guardados_si_falla_open_meteo(self):
         with (
@@ -182,10 +199,23 @@ class ApiClimaTests(APITestCase):
         self.assertEqual(r.data, {"lecturas_guardadas": 2})
 
     def test_servicio_open_meteo_parsea_lista_y_objeto(self):
-        from clima import services
         LecturaTemperatura.objects.all().delete()
         respuesta = [{"current": {"temperature_2m": 10.0, "wind_speed_10m": 5.0}},
                      {"current": {"temperature_2m": 25.0, "wind_speed_10m": 3.0}}]
         with patch("clima.services._consultar_lote", return_value=respuesta):
             self.assertEqual(services.actualizar_temperaturas(), 2)
         self.assertEqual(LecturaTemperatura.objects.count(), 2)
+
+    def test_servicio_actualiza_temperaturas_solo_para_paises_solicitados(self):
+        with patch(
+            "clima.services._consultar_lote",
+            return_value=[{"current": {"temperature_2m": 12.0, "wind_speed_10m": 4.0}}],
+        ) as consultar:
+            cantidad = services.actualizar_temperaturas([self.peru])
+        self.assertEqual(cantidad, 1)
+        consultar.assert_called_once_with([self.peru])
+        self.assertEqual(LecturaTemperatura.objects.filter(pais=self.peru).count(), 1)
+
+    def test_datos_desactualizados_considera_solo_paises_solicitados(self):
+        self.assertFalse(services.datos_desactualizados([self.chile]))
+        self.assertTrue(services.datos_desactualizados([self.peru]))

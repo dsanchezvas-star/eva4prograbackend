@@ -296,9 +296,9 @@ def temperaturas_regionales(iso2):
     return resultado
 
 
-def actualizar_temperaturas():
-    """Guarda una nueva lectura por país. Devuelve cuántas se guardaron."""
-    paises = list(Pais.objects.all())
+def actualizar_temperaturas(paises=None):
+    """Guarda lecturas para los países indicados; por defecto, para todos."""
+    paises = list(Pais.objects.all() if paises is None else paises)
     lecturas = []
     for i in range(0, len(paises), LOTE):
         lote = paises[i:i + LOTE]
@@ -317,10 +317,17 @@ def actualizar_temperaturas():
     return len(lecturas)
 
 
-def datos_desactualizados():
+def datos_desactualizados(paises=None):
+    """Indica si al menos un país solicitado no tiene una lectura reciente."""
     limite = timezone.now() - timedelta(minutes=settings.TEMPERATURA_MINUTOS_VIGENCIA)
-    ultima = LecturaTemperatura.objects.order_by("-consultada_en").first()
-    return ultima is None or ultima.consultada_en < limite
+    paises = list(Pais.objects.all() if paises is None else paises)
+    if not paises:
+        return False
+    recientes = LecturaTemperatura.objects.filter(
+        pais__in=paises,
+        consultada_en__gte=limite,
+    ).values("pais_id").distinct().count()
+    return recientes < len(paises)
 
 
 def paises_con_temperatura():

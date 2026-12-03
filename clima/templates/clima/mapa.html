@@ -21,7 +21,8 @@
     header { padding: 20px 20px 12px; }
     h1 { font-size: 1.45rem; font-weight: 800; line-height: 1.15; margin: 0 0 6px; }
     header p { margin: 0; color: var(--suave); font-size: .85rem; }
-    .controles { display: flex; gap: 8px; padding: 0 20px 12px; }
+    .controles { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 0 20px 12px; }
+    #continente { grid-column: 1 / -1; width: 100%; }
     input, select, button { font: inherit; color: var(--texto); background: var(--mar);
             border: 1px solid var(--borde); border-radius: var(--radio); padding: 8px 10px; }
     input { flex: 1; min-width: 0; }
@@ -91,6 +92,14 @@
       <p id="subtitulo">Cargando países…</p>
     </header>
     <div class="controles">
+      <select id="continente" aria-label="Continente">
+        <option value="South America" selected>América del Sur</option>
+        <option value="North America">América del Norte</option>
+        <option value="Europe">Europa</option>
+        <option value="Africa">África</option>
+        <option value="Asia">Asia</option>
+        <option value="Oceania">Oceanía</option>
+      </select>
       <input id="buscar" type="search" placeholder="Buscar país o capital" aria-label="Buscar país o capital">
       <select id="orden" aria-label="Ordenar">
         <option value="calor">Más calientes</option>
@@ -144,6 +153,25 @@
   let seleccionado = null;
   let tokens = null;          // JWT solo en memoria (se pierde al recargar)
   let favoritos = {};         // iso2 -> id del favorito
+  let continenteActual = "South America";
+  let solicitudTemperaturas = null;
+  let consultaTemperaturas = 0;
+
+  const NOMBRES_CONTINENTES = {
+    "South America": "América del Sur",
+    "North America": "América del Norte",
+    Europe: "Europa",
+    Africa: "África",
+    Asia: "Asia",
+    Oceania: "Oceanía",
+  };
+  const ISO2_EXTRA_POR_CONTINENTE = {
+    Africa: ["CV", "KM", "MU", "SC", "ST"],
+    Asia: ["BH", "MV", "SG"],
+    Europe: ["AD", "LI", "MC", "MT", "SM", "VA"],
+    "North America": ["AG", "BB", "DM", "GD", "KN", "LC", "VC"],
+    Oceania: ["FM", "KI", "MH", "NR", "PW", "TO", "TV", "WS"],
+  };
 
   // Escala de color por temperatura
   const PARADAS = [[-10,"#5b6cff"],[0,"#3aa0ff"],[10,"#3fd0c9"],[20,"#9be15d"],[30,"#ffc247"],[40,"#ff6b3d"],[48,"#d1243b"]];
@@ -217,7 +245,9 @@
     const viento = p.viento_kmh == null ? "" : " · Viento " + Math.round(p.viento_kmh) + " km/h";
     const extra = Object.assign(document.createElement("div"), { className: "extra", textContent: "Actualizado a las " + hora + viento });
     caja.append(h2, cap, temp, extra);
-    const verMundo = Object.assign(document.createElement("button"), { textContent: "Ver todos los países" });
+    const verMundo = Object.assign(document.createElement("button"), {
+      textContent: "Ver países del continente",
+    });
     verMundo.addEventListener("click", mostrarMundo);
     caja.append(verMundo);
     if (tokens) {
@@ -519,6 +549,21 @@
     regiones = []; regionSeleccionada = null; cargandoRegiones = false; consultaRegional++;
     pintarCapasRegionales(); pintarLista(); pintarDetalle();
   });
+  $("continente").addEventListener("change", () => {
+    continenteActual = $("continente").value;
+    if (solicitudRegiones) solicitudRegiones.abort();
+    solicitudRegiones = null;
+    consultaRegional++;
+    seleccionado = null;
+    regiones = [];
+    regionSeleccionada = null;
+    cargandoRegiones = false;
+    paises = [];
+    pintarCapasRegionales();
+    pintarLista();
+    pintarDetalle();
+    cargarTemperaturas();
+  });
   $("buscar").addEventListener("input", pintarLista);
   $("orden").addEventListener("change", pintarLista);
 
@@ -533,18 +578,51 @@
     await cargarTemperaturas();
   })();
 
+  function codigosDelContinente(continente) {
+    const codigosGeograficos = geoPaises
+      .filter(feature => feature.properties.CONTINENT === continente)
+      .flatMap(feature => [feature.properties.ISO_A2, feature.properties.ISO_A2_EH])
+      .filter(codigo => /^[A-Z]{2}$/.test(codigo || ""));
+    return [...new Set([
+      ...codigosGeograficos,
+      ...(ISO2_EXTRA_POR_CONTINENTE[continente] || []),
+    ])].sort();
+  }
+
   async function cargarTemperaturas() {
-    const r = await api("/api/temperaturas/");
+    if (solicitudTemperaturas) solicitudTemperaturas.abort();
+    const controlador = new AbortController();
+    solicitudTemperaturas = controlador;
+    const solicitud = ++consultaTemperaturas;
+    const codigos = codigosDelContinente(continenteActual);
+    $("subtitulo").textContent = "Cargando " + NOMBRES_CONTINENTES[continenteActual] + "…";
+    msg("");
+    let r;
+    try {
+      r = await api(
+        "/api/temperaturas/?paises=" + encodeURIComponent(codigos.join(",")),
+        { signal: controlador.signal },
+      );
+    } catch (error) {
+      if (controlador.signal.aborted) return;
+      console.error("No se pudieron cargar las temperaturas:", error);
+      $("subtitulo").textContent = "No se pudieron cargar las temperaturas.";
+      msg("Inténtalo nuevamente más tarde.");
+      return;
+    }
+    if (controlador.signal.aborted || solicitud !== consultaTemperaturas) return;
+    solicitudTemperaturas = null;
     if (!r.ok) {
-      msg("No se pudieron cargar las temperaturas de los países. Inténtalo nuevamente.");
+      $("subtitulo").textContent = "No se pudieron cargar las temperaturas.";
+      msg(r.cuerpo && r.cuerpo.detalle || "Inténtalo nuevamente más tarde.");
       return;
     }
     if (!r.cuerpo || !r.cuerpo.length) {
-      $("subtitulo").textContent = "No hay datos de temperatura todavía.";
+      $("subtitulo").textContent = "No hay temperaturas para " + NOMBRES_CONTINENTES[continenteActual] + " todavía.";
       return;
     }
     paises = r.cuerpo;
-    $("subtitulo").textContent = paises.length + " países · temperatura en la capital, vía Open-Meteo";
+    $("subtitulo").textContent = paises.length + " países · " + NOMBRES_CONTINENTES[continenteActual] + " · Open-Meteo";
     pintarCapasRegionales();
     pintarLista();
   }

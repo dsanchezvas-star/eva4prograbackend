@@ -1,4 +1,6 @@
+import hashlib
 import logging
+import re
 
 from django.core.cache import cache
 from django.db import IntegrityError
@@ -34,24 +36,48 @@ class RegistroView(generics.CreateAPIView):
 @permission_classes([permissions.AllowAny])
 def temperaturas(request):
     """
-    GET /api/temperaturas/ - temperatura actual de todos los países.
-    Si los datos tienen más de N minutos, se refrescan antes de responder.
+    GET /api/temperaturas/ - temperatura actual de todos los países o de una selección.
+    Se puede filtrar con ?paises=CL,AR. Los países seleccionados se refrescan si hace falta.
     """
-    if services.datos_desactualizados() and cache.add(
-        TEMPERATURAS_REFRESH_PAUSA,
+    codigos = request.query_params.get("paises")
+    if codigos is None:
+        paises = list(Pais.objects.all())
+    else:
+        codigos = [codigo.strip().upper() for codigo in codigos.split(",")]
+        if not codigos or any(re.fullmatch(r"[A-Z]{2}", codigo) is None for codigo in codigos):
+            return Response(
+                {"detalle": "El parámetro paises debe contener códigos ISO2 separados por comas."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        paises = list(Pais.objects.filter(iso2__in=set(codigos)))
+        if not paises:
+            return Response(
+                {"detalle": "No se encontraron países para los códigos indicados."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    codigos_seleccionados = [pais.iso2 for pais in paises]
+    clave_pausa = TEMPERATURAS_REFRESH_PAUSA + ":" + hashlib.sha256(
+        ",".join(sorted(codigos_seleccionados)).encode("ascii")
+    ).hexdigest()
+    if services.datos_desactualizados(paises) and cache.add(
+        clave_pausa,
         True,
         timeout=TEMPERATURAS_REFRESH_PAUSA_SEGUNDOS,
     ):
         try:
-            cantidad = services.actualizar_temperaturas()
+            cantidad = services.actualizar_temperaturas(paises)
         except requests.RequestException:
             logger.exception("No se pudieron actualizar las temperaturas desde Open-Meteo.")
         else:
             if cantidad:
-                cache.delete(TEMPERATURAS_REFRESH_PAUSA)
+                cache.delete(clave_pausa)
             else:
                 logger.error("Open-Meteo no devolvió lecturas de temperatura.")
-    datos = services.paises_con_temperatura().filter(temperatura_c__isnull=False)
+    datos = services.paises_con_temperatura().filter(
+        iso2__in=codigos_seleccionados,
+        temperatura_c__isnull=False,
+    )
     if not datos.exists():
         logger.error("No hay temperaturas disponibles después de consultar Open-Meteo.")
         return Response(
