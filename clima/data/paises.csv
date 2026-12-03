@@ -1,0 +1,197 @@
+iso2,nombre,capital,latitud,longitud
+AF,Afganistán,Kabul,34.53,69.17
+AL,Albania,Tirana,41.33,19.82
+DE,Alemania,Berlín,52.52,13.40
+AD,Andorra,Andorra la Vieja,42.51,1.52
+AO,Angola,Luanda,-8.84,13.23
+AG,Antigua y Barbuda,Saint John's,17.12,-61.85
+SA,Arabia Saudita,Riad,24.71,46.68
+DZ,Argelia,Argel,36.75,3.06
+AR,Argentina,Buenos Aires,-34.60,-58.38
+AM,Armenia,Ereván,40.18,44.51
+AU,Australia,Canberra,-35.28,149.13
+AT,Austria,Viena,48.21,16.37
+AZ,Azerbaiyán,Bakú,40.41,49.87
+BS,Bahamas,Nasáu,25.05,-77.36
+BD,Bangladés,Daca,23.81,90.41
+BB,Barbados,Bridgetown,13.10,-59.61
+BH,Baréin,Manama,26.23,50.59
+BE,Bélgica,Bruselas,50.85,4.35
+BZ,Belice,Belmopán,17.25,-88.77
+BJ,Benín,Porto Novo,6.50,2.63
+BY,Bielorrusia,Minsk,53.90,27.57
+MM,Birmania,Naipyidó,19.76,96.08
+BO,Bolivia,La Paz,-16.50,-68.15
+BA,Bosnia y Herzegovina,Sarajevo,43.86,18.41
+BW,Botsuana,Gaborone,-24.65,25.91
+BR,Brasil,Brasilia,-15.79,-47.88
+BN,Brunéi,Bandar Seri Begawan,4.89,114.94
+BG,Bulgaria,Sofía,42.70,23.32
+BF,Burkina Faso,Uagadugú,12.37,-1.52
+BI,Burundi,Guitega,-3.43,29.93
+BT,Bután,Timbu,27.47,89.64
+CV,Cabo Verde,Praia,14.93,-23.51
+KH,Camboya,Nom Pen,11.56,104.93
+CM,Camerún,Yaundé,3.85,11.50
+CA,Canadá,Ottawa,45.42,-75.70
+QA,Catar,Doha,25.29,51.53
+TD,Chad,Yamena,12.13,15.06
+CL,Chile,Santiago,-33.45,-70.67
+CN,China,Pekín,39.90,116.41
+CY,Chipre,Nicosia,35.19,33.38
+VA,Ciudad del Vaticano,Ciudad del Vaticano,41.90,12.45
+CO,Colombia,Bogotá,4.71,-74.07
+KM,Comoras,Moroni,-11.70,43.26
+KP,Corea del Norte,Pionyang,39.04,125.76
+KR,Corea del Sur,Seúl,37.57,126.98
+CI,Costa de Marfil,Yamusukro,6.82,-5.28
+CR,Costa Rica,San José,9.93,-84.08
+HR,Croacia,Zagreb,45.81,15.98
+CU,Cuba,La Habana,23.11,-82.37
+DK,Dinamarca,Copenhague,55.68,12.57
+DM,Dominica,Roseau,15.30,-61.39
+EC,Ecuador,Quito,-0.18,-78.47
+EG,Egipto,El Cairo,30.04,31.24
+SV,El Salvador,San Salvador,13.69,-89.22
+AE,Emiratos Árabes Unidos,Abu Dabi,24.45,54.38
+ER,Eritrea,Asmara,15.32,38.93
+SK,Eslovaquia,Bratislava,48.15,17.11
+SI,Eslovenia,Liubliana,46.06,14.51
+ES,España,Madrid,40.42,-3.70
+US,Estados Unidos,Washington D. C.,38.91,-77.04
+EE,Estonia,Tallin,59.44,24.75
+SZ,Esuatini,Mbabane,-26.31,31.14
+ET,Etiopía,Adís Abeba,9.03,38.74
+PH,Filipinas,Manila,14.60,120.98
+FI,Finlandia,Helsinki,60.17,24.94
+FJ,Fiyi,Suva,-18.14,178.44
+FR,Francia,París,48.86,2.35
+GA,Gabón,Libreville,0.39,9.45
+GM,Gambia,Banjul,13.45,-16.58
+GE,Georgia,Tiflis,41.72,44.79
+GH,Ghana,Acra,5.60,-0.19
+GD,Granada,Saint George's,12.05,-61.75
+GR,Grecia,Atenas,37.98,23.73
+GT,Guatemala,Ciudad de Guatemala,14.63,-90.51
+GN,Guinea,Conakri,9.64,-13.58
+GW,Guinea-Bisáu,Bisáu,11.86,-15.60
+GQ,Guinea Ecuatorial,Malabo,3.75,8.78
+GY,Guyana,Georgetown,6.80,-58.16
+HT,Haití,Puerto Príncipe,18.54,-72.34
+HN,Honduras,Tegucigalpa,14.07,-87.19
+HU,Hungría,Budapest,47.50,19.04
+IN,India,Nueva Delhi,28.61,77.21
+ID,Indonesia,Yakarta,-6.21,106.85
+IQ,Irak,Bagdad,33.31,44.37
+IR,Irán,Teherán,35.69,51.39
+IE,Irlanda,Dublín,53.35,-6.26
+IS,Islandia,Reikiavik,64.15,-21.94
+MH,Islas Marshall,Majuro,7.09,171.38
+SB,Islas Salomón,Honiara,-9.43,159.95
+IL,Israel,Jerusalén,31.77,35.21
+IT,Italia,Roma,41.90,12.50
+JM,Jamaica,Kingston,18.00,-76.79
+JP,Japón,Tokio,35.68,139.69
+JO,Jordania,Amán,31.95,35.93
+KZ,Kazajistán,Astaná,51.17,71.43
+KE,Kenia,Nairobi,-1.29,36.82
+KG,Kirguistán,Biskek,42.87,74.59
+KI,Kiribati,Tarawa,1.45,173.03
+KW,Kuwait,Kuwait,29.38,47.99
+LA,Laos,Vientián,17.97,102.63
+LS,Lesoto,Maseru,-29.31,27.48
+LV,Letonia,Riga,56.95,24.11
+LB,Líbano,Beirut,33.89,35.50
+LR,Liberia,Monrovia,6.30,-10.80
+LY,Libia,Trípoli,32.89,13.19
+LI,Liechtenstein,Vaduz,47.14,9.52
+LT,Lituania,Vilna,54.69,25.28
+LU,Luxemburgo,Luxemburgo,49.61,6.13
+MK,Macedonia del Norte,Skopie,41.99,21.43
+MG,Madagascar,Antananarivo,-18.88,47.51
+MY,Malasia,Kuala Lumpur,3.14,101.69
+MW,Malaui,Lilongüe,-13.96,33.77
+MV,Maldivas,Malé,4.18,73.51
+ML,Malí,Bamako,12.64,-8.00
+MT,Malta,La Valeta,35.90,14.51
+MA,Marruecos,Rabat,34.02,-6.84
+MU,Mauricio,Port Louis,-20.16,57.50
+MR,Mauritania,Nuakchot,18.08,-15.98
+MX,México,Ciudad de México,19.43,-99.13
+FM,Micronesia,Palikir,6.92,158.16
+MD,Moldavia,Chisináu,47.01,28.86
+MC,Mónaco,Mónaco,43.74,7.42
+MN,Mongolia,Ulán Bator,47.89,106.91
+ME,Montenegro,Podgorica,42.44,19.26
+MZ,Mozambique,Maputo,-25.97,32.57
+NA,Namibia,Windhoek,-22.56,17.08
+NR,Nauru,Yaren,-0.55,166.92
+NP,Nepal,Katmandú,27.72,85.32
+NI,Nicaragua,Managua,12.11,-86.24
+NE,Níger,Niamey,13.51,2.11
+NG,Nigeria,Abuya,9.08,7.40
+NO,Noruega,Oslo,59.91,10.75
+NZ,Nueva Zelanda,Wellington,-41.29,174.78
+OM,Omán,Mascate,23.59,58.41
+NL,Países Bajos,Ámsterdam,52.37,4.90
+PK,Pakistán,Islamabad,33.68,73.05
+PW,Palaos,Ngerulmud,7.50,134.62
+PS,Palestina,Ramala,31.90,35.20
+PA,Panamá,Ciudad de Panamá,8.98,-79.52
+PG,Papúa Nueva Guinea,Port Moresby,-9.44,147.18
+PY,Paraguay,Asunción,-25.26,-57.58
+PE,Perú,Lima,-12.05,-77.04
+PL,Polonia,Varsovia,52.23,21.01
+PT,Portugal,Lisboa,38.72,-9.14
+GB,Reino Unido,Londres,51.51,-0.13
+CF,República Centroafricana,Bangui,4.36,18.56
+CZ,República Checa,Praga,50.08,14.44
+CD,República Democrática del Congo,Kinsasa,-4.44,15.27
+CG,República del Congo,Brazzaville,-4.27,15.28
+DO,República Dominicana,Santo Domingo,18.49,-69.93
+RW,Ruanda,Kigali,-1.95,30.06
+RO,Rumanía,Bucarest,44.43,26.10
+RU,Rusia,Moscú,55.76,37.62
+WS,Samoa,Apia,-13.83,-171.76
+KN,San Cristóbal y Nieves,Basseterre,17.30,-62.72
+SM,San Marino,San Marino,43.94,12.45
+VC,San Vicente y las Granadinas,Kingstown,13.16,-61.22
+LC,Santa Lucía,Castries,14.01,-60.99
+ST,Santo Tomé y Príncipe,Santo Tomé,0.34,6.73
+SN,Senegal,Dakar,14.72,-17.47
+RS,Serbia,Belgrado,44.79,20.45
+SC,Seychelles,Victoria,-4.62,55.45
+SL,Sierra Leona,Freetown,8.48,-13.23
+SG,Singapur,Singapur,1.35,103.82
+SY,Siria,Damasco,33.51,36.29
+SO,Somalia,Mogadiscio,2.05,45.32
+LK,Sri Lanka,Sri Jayawardenapura Kotte,6.89,79.92
+ZA,Sudáfrica,Pretoria,-25.75,28.19
+SD,Sudán,Jartum,15.50,32.56
+SS,Sudán del Sur,Yuba,4.85,31.58
+SE,Suecia,Estocolmo,59.33,18.07
+CH,Suiza,Berna,46.95,7.45
+SR,Surinam,Paramaribo,5.85,-55.20
+TH,Tailandia,Bangkok,13.76,100.50
+TW,Taiwán,Taipéi,25.03,121.57
+TZ,Tanzania,Dodoma,-6.16,35.75
+TJ,Tayikistán,Dusambé,38.56,68.77
+TL,Timor Oriental,Dili,-8.56,125.57
+TG,Togo,Lomé,6.13,1.22
+TO,Tonga,Nukualofa,-21.14,-175.20
+TT,Trinidad y Tobago,Puerto España,10.65,-61.52
+TN,Túnez,Túnez,36.81,10.18
+TM,Turkmenistán,Asjabad,37.96,58.33
+TR,Turquía,Ankara,39.93,32.86
+TV,Tuvalu,Funafuti,-8.52,179.20
+UA,Ucrania,Kiev,50.45,30.52
+UG,Uganda,Kampala,0.35,32.58
+UY,Uruguay,Montevideo,-34.90,-56.16
+UZ,Uzbekistán,Taskent,41.30,69.24
+VU,Vanuatu,Port Vila,-17.73,168.32
+VE,Venezuela,Caracas,10.48,-66.90
+VN,Vietnam,Hanói,21.03,105.85
+YE,Yemen,Saná,15.37,44.19
+DJ,Yibuti,Yibuti,11.59,43.15
+ZM,Zambia,Lusaka,-15.39,28.32
+ZW,Zimbabue,Harare,-17.83,31.05
