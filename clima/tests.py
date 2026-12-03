@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 import requests
+from django.core.cache import cache
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
@@ -11,6 +12,7 @@ User = get_user_model()
 
 class ApiClimaTests(APITestCase):
     def setUp(self):
+        cache.clear()
         self.chile = Pais.objects.create(iso2="CL", nombre="Chile", capital="Santiago",
                                          latitud=-33.45, longitud=-70.67)
         self.peru = Pais.objects.create(iso2="PE", nombre="Perú", capital="Lima",
@@ -57,11 +59,14 @@ class ApiClimaTests(APITestCase):
             patch(
                 "clima.views.services.actualizar_temperaturas",
                 side_effect=requests.Timeout,
-            ),
+            ) as actualizar,
             self.assertLogs("clima.views", level="ERROR"),
         ):
             response = self.client.get("/api/temperaturas/")
+            segundo_intento = self.client.get("/api/temperaturas/")
         self.assertEqual(response.status_code, 502)
+        self.assertEqual(segundo_intento.status_code, 502)
+        actualizar.assert_called_once()
         self.assertEqual(
             response.data,
             {"detalle": "No hay temperaturas disponibles en este momento."},

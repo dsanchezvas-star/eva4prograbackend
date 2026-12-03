@@ -115,7 +115,7 @@ SIMPLE_JWT = {
 }
 
 # Temperaturas: se consideran "frescas" por este tiempo (minutos)
-TEMPERATURA_MINUTOS_VIGENCIA = int(os.environ.get("TEMPERATURA_MINUTOS_VIGENCIA", "30"))
+TEMPERATURA_MINUTOS_VIGENCIA = int(os.environ.get("TEMPERATURA_MINUTOS_VIGENCIA", "60"))
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

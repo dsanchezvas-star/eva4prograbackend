@@ -44,7 +44,7 @@ Base: `https://TU-APP.onrender.com`. Las respuestas son JSON.
 | POST | `/api/auth/registro/` | público | Crea usuario. Body: `{"username","email","password"}` (clave de 8+ caracteres) |
 | POST | `/api/auth/token/` | público | Login. Body: `{"username","password"}` → `{"access","refresh"}` |
 | POST | `/api/auth/token/refresh/` | público | Body: `{"refresh"}` → nuevo `access` |
-| GET | `/api/temperaturas/` | público | Temperatura actual de las capitales de todos los países (refresca si los datos tienen más de 30 min) |
+| GET | `/api/temperaturas/` | público | Temperatura actual de las capitales de todos los países (refresca si los datos tienen más de 60 min) |
 | GET | `/api/paises/<ISO2>/` | público | Un país + últimas 24 lecturas. Ej: `/api/paises/CL/` |
 | GET | `/api/paises/<ISO2>/regiones/` | JWT | Límites y temperaturas de capitales regionales (GeoBoundaries, GeoNames y Open-Meteo) |
 | POST | `/api/temperaturas/actualizar/` | solo staff | Fuerza nueva consulta a Open-Meteo |

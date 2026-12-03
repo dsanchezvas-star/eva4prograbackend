@@ -1,5 +1,6 @@
 import logging
 
+from django.core.cache import cache
 from django.db import IntegrityError
 from guardian.shortcuts import assign_perm, get_objects_for_user
 from rest_framework import generics, permissions, status, viewsets
@@ -19,6 +20,8 @@ from .serializers import (
 )
 
 logger = logging.getLogger(__name__)
+TEMPERATURAS_REFRESH_PAUSA = "clima:temperaturas:refresh-pause"
+TEMPERATURAS_REFRESH_PAUSA_SEGUNDOS = 60 * 60
 
 
 class RegistroView(generics.CreateAPIView):
@@ -34,14 +37,23 @@ def temperaturas(request):
     GET /api/temperaturas/ - temperatura actual de todos los países.
     Si los datos tienen más de N minutos, se refrescan antes de responder.
     """
-    if services.datos_desactualizados():
+    if services.datos_desactualizados() and cache.add(
+        TEMPERATURAS_REFRESH_PAUSA,
+        True,
+        timeout=TEMPERATURAS_REFRESH_PAUSA_SEGUNDOS,
+    ):
         try:
-            services.actualizar_temperaturas()
+            cantidad = services.actualizar_temperaturas()
         except requests.RequestException:
             logger.exception("No se pudieron actualizar las temperaturas desde Open-Meteo.")
+        else:
+            if cantidad:
+                cache.delete(TEMPERATURAS_REFRESH_PAUSA)
+            else:
+                logger.error("Open-Meteo no devolvió lecturas de temperatura.")
     datos = services.paises_con_temperatura().filter(temperatura_c__isnull=False)
     if not datos.exists():
-        logger.error("No hay temperaturas disponibles después de actualizar desde Open-Meteo.")
+        logger.error("No hay temperaturas disponibles después de consultar Open-Meteo.")
         return Response(
             {"detalle": "No hay temperaturas disponibles en este momento."},
             status=status.HTTP_502_BAD_GATEWAY,
