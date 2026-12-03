@@ -1,7 +1,5 @@
-"""
-Consulta de temperaturas actuales con Open-Meteo (gratis, sin API key).
-Docs: https://open-meteo.com/en/docs
-"""
+"""Consultas a MET Norway Locationforecast con Open-Meteo como respaldo."""
+import logging
 import json
 from datetime import timedelta
 from functools import lru_cache
@@ -15,28 +13,74 @@ from django.utils import timezone
 
 from .models import LecturaTemperatura, Pais
 
+METNO_URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact"
+METNO_USER_AGENT = (
+    "Clima3D/1.0 (https://clima3d.onrender.com; "
+    "https://github.com/dsanchezvas-star/eva4prograbackend)"
+)
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
-LOTE = 50  # coordenadas por petición
+LOTE = 50  # coordenadas por bloque de procesamiento
 TOLERANCIA_GEOMETRIA = 0.05
 AREA_MINIMA_COMPONENTE = 0.02
+logger = logging.getLogger(__name__)
 
 
 def _consultar_lote(paises):
-    """Pide el clima actual de varios países en una sola llamada."""
+    """Pide el pronóstico de un bloque de países."""
     coordenadas = [(pais.latitud, pais.longitud) for pais in paises]
     return _consultar_coordenadas(coordenadas)
 
 
 def _consultar_coordenadas(coordenadas):
+    try:
+        return _consultar_met_no(coordenadas)
+    except (requests.RequestException, ValueError):
+        logger.warning(
+            "MET Norway falló; se intentará obtener el pronóstico desde Open-Meteo.",
+            exc_info=True,
+        )
+        return _consultar_open_meteo(coordenadas)
+
+
+def _consultar_met_no(coordenadas):
+    resultados = []
+    for latitud, longitud in coordenadas:
+        respuesta = requests.get(
+            METNO_URL,
+            params={"lat": round(latitud, 4), "lon": round(longitud, 4)},
+            headers={"User-Agent": METNO_USER_AGENT},
+            timeout=20,
+        )
+        respuesta.raise_for_status()
+        series = respuesta.json().get("properties", {}).get("timeseries", [])
+        if not series:
+            raise ValueError("MET Norway no devolvió datos para esta ubicación.")
+        datos_actuales = series[0].get("data", {}).get("instant", {}).get("details", {})
+        temperatura = datos_actuales.get("air_temperature")
+        if temperatura is None:
+            raise ValueError("MET Norway no devolvió la temperatura para esta ubicación.")
+        viento = datos_actuales.get("wind_speed")
+        resultados.append({
+            "current": {
+                "temperature_2m": temperatura,
+                "wind_speed_10m": viento * 3.6 if viento is not None else None,
+                "time": series[0].get("time"),
+            }
+        })
+    return resultados
+
+
+def _consultar_open_meteo(coordenadas):
+    if not coordenadas:
+        return []
     params = {
         "latitude": ",".join(str(latitud) for latitud, _ in coordenadas),
         "longitude": ",".join(str(longitud) for _, longitud in coordenadas),
         "current": "temperature_2m,wind_speed_10m",
     }
-    resp = requests.get(OPEN_METEO_URL, params=params, timeout=20)
-    resp.raise_for_status()
-    datos = resp.json()
-    # Con una sola coordenada Open-Meteo devuelve un objeto; con varias, una lista.
+    respuesta = requests.get(OPEN_METEO_URL, params=params, timeout=20)
+    respuesta.raise_for_status()
+    datos = respuesta.json()
     return datos if isinstance(datos, list) else [datos]
 
 
@@ -226,7 +270,7 @@ def _limites_regionales(iso3):
 
 def temperaturas_regionales(iso2):
     """Devuelve los límites ADM1 y el clima de su capital oficial cuando está disponible."""
-    clave = f"temperaturas_regionales:v4:{iso2}"
+    clave = f"temperaturas_regionales:v5:{iso2}"
     resultado_cacheado = cache.get(clave)
     if resultado_cacheado is not None:
         return resultado_cacheado

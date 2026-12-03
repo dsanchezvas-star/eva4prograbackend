@@ -114,8 +114,10 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
 }
 
-# Temperaturas: se consideran "frescas" por este tiempo (minutos)
-TEMPERATURA_MINUTOS_VIGENCIA = int(os.environ.get("TEMPERATURA_MINUTOS_VIGENCIA", "60"))
+# MET Norway actualiza los datos globales cada 6 horas.
+TEMPERATURA_MINUTOS_VIGENCIA = max(
+    360, int(os.environ.get("TEMPERATURA_MINUTOS_VIGENCIA", "360"))
+)
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

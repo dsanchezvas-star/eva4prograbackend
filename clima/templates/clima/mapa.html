@@ -21,6 +21,8 @@
     header { padding: 20px 20px 12px; }
     h1 { font-size: 1.45rem; font-weight: 800; line-height: 1.15; margin: 0 0 6px; }
     header p { margin: 0; color: var(--suave); font-size: .85rem; }
+    header .atribucion { margin-top: 4px; font-size: .7rem; }
+    header .atribucion a { color: var(--acento); }
     .controles { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 0 20px 12px; }
     #continente { grid-column: 1 / -1; width: 100%; }
     input, select, button { font: inherit; color: var(--texto); background: var(--mar);
@@ -88,8 +90,9 @@
 <body>
   <aside>
     <header>
-      <h1>Temperatura del mundo, ahora</h1>
+      <h1>Pronóstico de temperatura del mundo</h1>
       <p id="subtitulo">Cargando países…</p>
+      <p class="atribucion">Pronóstico de <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> y <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
     </header>
     <div class="controles">
       <select id="continente" aria-label="Continente">
@@ -622,7 +625,7 @@
       return;
     }
     paises = r.cuerpo;
-    $("subtitulo").textContent = paises.length + " países · " + NOMBRES_CONTINENTES[continenteActual] + " · Open-Meteo";
+    $("subtitulo").textContent = paises.length + " países · " + NOMBRES_CONTINENTES[continenteActual] + " · pronóstico meteorológico";
     pintarCapasRegionales();
     pintarLista();
   }

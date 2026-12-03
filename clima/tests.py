@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import requests
 from django.core.cache import cache
@@ -55,7 +55,7 @@ class ApiClimaTests(APITestCase):
         response = self.client.get("/api/temperaturas/?paises=CL,123")
         self.assertEqual(response.status_code, 400)
 
-    def test_temperaturas_usa_datos_guardados_si_falla_open_meteo(self):
+    def test_temperaturas_usa_datos_guardados_si_falla_met_no(self):
         with (
             patch("clima.views.services.datos_desactualizados", return_value=True),
             patch(
@@ -198,13 +198,66 @@ class ApiClimaTests(APITestCase):
             r = self.client.post("/api/temperaturas/actualizar/")
         self.assertEqual(r.data, {"lecturas_guardadas": 2})
 
-    def test_servicio_open_meteo_parsea_lista_y_objeto(self):
+    def test_servicio_actualiza_temperaturas_de_lote(self):
         LecturaTemperatura.objects.all().delete()
         respuesta = [{"current": {"temperature_2m": 10.0, "wind_speed_10m": 5.0}},
                      {"current": {"temperature_2m": 25.0, "wind_speed_10m": 3.0}}]
         with patch("clima.services._consultar_lote", return_value=respuesta):
             self.assertEqual(services.actualizar_temperaturas(), 2)
         self.assertEqual(LecturaTemperatura.objects.count(), 2)
+
+    def test_servicio_met_no_parsea_temperatura_y_convierte_viento(self):
+        respuesta = Mock()
+        respuesta.json.return_value = {
+            "properties": {
+                "timeseries": [{
+                    "time": "2026-12-03T19:00:00Z",
+                    "data": {
+                        "instant": {
+                            "details": {
+                                "air_temperature": 19.2,
+                                "wind_speed": 2.5,
+                            }
+                        }
+                    },
+                }]
+            }
+        }
+        with patch("clima.services.requests.get", return_value=respuesta) as obtener:
+            datos = services._consultar_coordenadas([(-33.451234, -70.678912)])
+        self.assertEqual(datos[0]["current"]["temperature_2m"], 19.2)
+        self.assertEqual(datos[0]["current"]["wind_speed_10m"], 9.0)
+        self.assertEqual(datos[0]["current"]["time"], "2026-12-03T19:00:00Z")
+        obtener.assert_called_once_with(
+            services.METNO_URL,
+            params={"lat": -33.4512, "lon": -70.6789},
+            headers={"User-Agent": services.METNO_USER_AGENT},
+            timeout=20,
+        )
+
+    def test_servicio_usa_open_meteo_si_met_no_falla(self):
+        coordenadas = [(-33.45, -70.67)]
+        respuesta = [{"current": {"temperature_2m": 18.0, "wind_speed_10m": 7.0}}]
+        with (
+            patch(
+                "clima.services._consultar_met_no",
+                side_effect=requests.HTTPError("429 Too Many Requests"),
+            ) as met_no,
+            patch("clima.services._consultar_open_meteo", return_value=respuesta) as open_meteo,
+            self.assertLogs("clima.services", level="WARNING"),
+        ):
+            resultado = services._consultar_coordenadas(coordenadas)
+        self.assertEqual(resultado, respuesta)
+        met_no.assert_called_once_with(coordenadas)
+        open_meteo.assert_called_once_with(coordenadas)
+
+    def test_open_meteo_normaliza_respuesta_de_una_coordenada(self):
+        respuesta = Mock()
+        respuesta.json.return_value = {"current": {"temperature_2m": 18.0}}
+        coordenadas = [(-33.45, -70.67)]
+        with patch("clima.services.requests.get", return_value=respuesta):
+            datos = services._consultar_open_meteo(coordenadas)
+        self.assertEqual(datos, [{"current": {"temperature_2m": 18.0}}])
 
     def test_servicio_actualiza_temperaturas_solo_para_paises_solicitados(self):
         with patch(

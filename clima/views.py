@@ -22,8 +22,8 @@ from .serializers import (
 )
 
 logger = logging.getLogger(__name__)
-TEMPERATURAS_REFRESH_PAUSA = "clima:temperaturas:refresh-pause"
-TEMPERATURAS_REFRESH_PAUSA_SEGUNDOS = 60 * 60
+TEMPERATURAS_REFRESH_PAUSA = "clima:temperaturas:metno-refresh-pause"
+TEMPERATURAS_REFRESH_PAUSA_SEGUNDOS = 6 * 60 * 60
 
 
 class RegistroView(generics.CreateAPIView):
@@ -67,19 +67,19 @@ def temperaturas(request):
     ):
         try:
             cantidad = services.actualizar_temperaturas(paises)
-        except requests.RequestException:
-            logger.exception("No se pudieron actualizar las temperaturas desde Open-Meteo.")
+        except (requests.RequestException, ValueError):
+            logger.exception(
+                "No se pudieron actualizar las temperaturas desde ninguno de los proveedores."
+            )
         else:
-            if cantidad:
-                cache.delete(clave_pausa)
-            else:
-                logger.error("Open-Meteo no devolvió lecturas de temperatura.")
+            if not cantidad:
+                logger.error("Ningún proveedor devolvió lecturas de temperatura.")
     datos = services.paises_con_temperatura().filter(
         iso2__in=codigos_seleccionados,
         temperatura_c__isnull=False,
     )
     if not datos.exists():
-        logger.error("No hay temperaturas disponibles después de consultar Open-Meteo.")
+        logger.error("No hay temperaturas disponibles después de consultar los proveedores meteorológicos.")
         return Response(
             {"detalle": "No hay temperaturas disponibles en este momento."},
             status=status.HTTP_502_BAD_GATEWAY,
@@ -118,7 +118,7 @@ def actualizar(request):
     """POST /api/temperaturas/actualizar/ - fuerza una consulta nueva (solo staff)."""
     try:
         cantidad = services.actualizar_temperaturas()
-    except requests.RequestException as exc:
+    except (requests.RequestException, ValueError) as exc:
         return Response({"detalle": f"Falló el servicio del clima: {exc}"},
                         status=status.HTTP_502_BAD_GATEWAY)
     return Response({"lecturas_guardadas": cantidad})

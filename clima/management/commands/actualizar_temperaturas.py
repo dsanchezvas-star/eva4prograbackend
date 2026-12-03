@@ -4,7 +4,7 @@ from clima.services import actualizar_temperaturas
 
 
 class Command(BaseCommand):
-    help = "Consulta Open-Meteo y guarda la temperatura actual de cada país"
+    help = "Consulta los proveedores meteorológicos y guarda la temperatura de cada país"
 
     def handle(self, *args, **options):
         n = actualizar_temperaturas()
