@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+import requests
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
@@ -34,6 +35,37 @@ class ApiClimaTests(APITestCase):
         self.assertEqual(len(r.data), 1)  # Perú no tiene lectura aún
         self.assertEqual(r.data[0]["iso2"], "CL")
         self.assertEqual(r.data[0]["temperatura_c"], 21.5)
+
+    def test_temperaturas_usa_datos_guardados_si_falla_open_meteo(self):
+        with (
+            patch("clima.views.services.datos_desactualizados", return_value=True),
+            patch(
+                "clima.views.services.actualizar_temperaturas",
+                side_effect=requests.Timeout,
+            ),
+            self.assertLogs("clima.views", level="ERROR"),
+        ):
+            response = self.client.get("/api/temperaturas/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data[0]["iso2"], "CL")
+        self.assertEqual(response.data[0]["temperatura_c"], 21.5)
+
+    def test_temperaturas_informa_error_si_no_hay_datos_guardados(self):
+        LecturaTemperatura.objects.all().delete()
+        with (
+            patch("clima.views.services.datos_desactualizados", return_value=True),
+            patch(
+                "clima.views.services.actualizar_temperaturas",
+                side_effect=requests.Timeout,
+            ),
+            self.assertLogs("clima.views", level="ERROR"),
+        ):
+            response = self.client.get("/api/temperaturas/")
+        self.assertEqual(response.status_code, 502)
+        self.assertEqual(
+            response.data,
+            {"detalle": "No hay temperaturas disponibles en este momento."},
+        )
 
     def test_detalle_pais(self):
         r = self.client.get("/api/paises/cl/")

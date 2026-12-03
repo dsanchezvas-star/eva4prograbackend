@@ -1,3 +1,5 @@
+import logging
+
 from django.db import IntegrityError
 from guardian.shortcuts import assign_perm, get_objects_for_user
 from rest_framework import generics, permissions, status, viewsets
@@ -15,6 +17,8 @@ from .serializers import (
     RegistroSerializer,
     TemperaturaPaisSerializer,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class RegistroView(generics.CreateAPIView):
@@ -34,8 +38,14 @@ def temperaturas(request):
         try:
             services.actualizar_temperaturas()
         except requests.RequestException:
-            pass  # si el servicio externo falla, se entregan los últimos datos guardados
+            logger.exception("No se pudieron actualizar las temperaturas desde Open-Meteo.")
     datos = services.paises_con_temperatura().filter(temperatura_c__isnull=False)
+    if not datos.exists():
+        logger.error("No hay temperaturas disponibles después de actualizar desde Open-Meteo.")
+        return Response(
+            {"detalle": "No hay temperaturas disponibles en este momento."},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
     return Response(TemperaturaPaisSerializer(datos, many=True).data)
 
 

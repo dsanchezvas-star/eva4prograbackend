@@ -60,7 +60,7 @@ curl $URL/api/favoritos/ -H "Authorization: Bearer <access>"
 curl -X POST $URL/api/favoritos/ -H "Authorization: Bearer <access>" -H "Content-Type: application/json" -d '{"pais":"CL"}'
 ```
 
-Códigos: `200/201` ok · `204` borrado · `400` datos inválidos · `401` sin token · `403` sin permiso · `404` no existe o no es tuyo.
+Códigos: `200/201` ok · `204` borrado · `400` datos inválidos · `401` sin token · `403` sin permiso · `404` no existe o no es tuyo · `502` servicio externo no disponible.
 
 Los límites regionales se consultan desde [GeoBoundaries](https://www.geoboundaries.org/) (datos abiertos) y las capitales regionales se incluyen desde [GeoNames](https://www.geonames.org/) bajo CC BY 4.0. El clima usa Open-Meteo, sin clave.
 
